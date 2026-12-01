@@ -1,74 +1,53 @@
 # Student Management System
 
-A command-line Student Management System developed using Python. This project allows users to manage student records through basic CRUD (Create, Read, Update, Delete) operations.
+A command-line Student Management System built with Python and SQLite. It lets users manage student records through basic CRUD operations (Create, Read, Update, Delete), with all data stored in a SQLite database.
+
+## Screenshots
+
+![Main menu](screenshots/menu.png)
+![Database table](screenshots/database-table.png)
 
 ## Features
 
-- **Add Student** – Add new student records with an ID, name, age, and course.
+- **Add Student** – Add a new student with an ID, name, age, and course. Duplicate IDs are rejected.
 - **View Students** – Display all registered student records.
 - **Search Student** – Find a student using their student ID.
-- **Update Student** – Modify existing student information.
-- **Delete Student** – Remove student records with confirmation.
-- **JSON Data Storage** – Save and load student records using a JSON file.
+- **Update Student** – Change a student's name, age, or course.
+- **Delete Student** – Remove a student record after confirmation.
+- **Input validation** – The age field keeps asking until a valid number is entered.
+- **SQLite storage** – Records are saved in a database and kept between runs.
 
 ## Technologies Used
 
 - Python 3
-- JSON
-- File Handling
+- SQLite (`sqlite3` module)
 
 ## Project Structure
 
 ```text
 student-management-system/
-│
 ├── screenshots/
-├── main.py
-├── student.json
+├── main.py          # Menu and user interaction
+├── database.py      # Database functions (SQLite)
+├── .gitignore
 └── README.md
 ```
 
 ## How to Run
 
-1. Make sure Python 3 is installed on your computer.
-2. Clone this repository:
+1. Make sure Python 3 is installed.
+2. Clone the repository and open the `student-management-system` folder.
+3. Run:
 
-   ```bash
-   git clone https://github.com/care-sey/project.git
    ```
-
-3. Navigate to the project folder:
-
-   ```bash
-   cd project/student-management-system
-   ```
-
-4. Run the application:
-
-   ```bash
    python main.py
    ```
 
+The database file `student_management.db` is created automatically the first time you run the program.
+
 ## What I Learned
 
-Through this project, I practiced:
-
-- Writing and organizing Python functions
-- Using loops and conditional statements
-- Working with dictionaries
-- Implementing CRUD operations
-- Reading and writing JSON files
-- Handling file-related errors
-- Building a menu-driven command-line application
-
-## Future Improvements
-
-- Integrate an SQLite database
-- Improve input validation and error handling
-- Develop a graphical user interface (GUI)
-
-## Author
-
-**Kristle Care Lacsina Viray**
-
-BS Computer Science Graduate | Aspiring Python Developer
+- Organizing code into functions and separate files
+- Using SQL (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) from Python
+- Using parameterized queries to keep user input safe
+- Moving a project from JSON file storage to a database
