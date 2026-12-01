@@ -1,18 +1,25 @@
-import json
+"""Menu-driven student management system backed by SQLite."""
+import database
+
+database.create_table()
+
+
+def print_students(record):
+    print("=== Student Record ===")
+    print(f"Student ID: {record[0]}")
+    print(f"Student Name: {record[1]}")
+    print(f"Student Age: {record[2]}")
+    print(f"Student Course: {record[3]}")
+
+def ask_age(message):
+    while True:
+        try:
+            return int(input(message).strip())
+
+        except ValueError:
+            print("Invalid input. Please enter a valid age.")
 
 print("===== Student Management System =====")
-
-try:
-    with open("student.json", "r")as file:
-        students = json.load(file)
-
-except FileNotFoundError:
-    students= {}
-
-except json.JSONDecodeError:
-    print("The file exists, but its contents are not valid JSON.")
-
-    students = {}
 
 while True:
     print("1. Add Student")
@@ -27,57 +34,40 @@ while True:
     if user_choice == "1":
 
         student_id = input("Enter student ID: ")
-        if student_id in students:
+        if database.get_student(student_id):
             print("Student ID already exists.")
         else:
             student_name =  input("Enter student name: ")
-            student_age = int(input("Enter student age: "))
+            student_age = ask_age("Enter student age: ")
             student_course = input("Enter student course: ")
-
-            students[student_id] = {
-                "name" : student_name,
-                "age": student_age,
-                "course": student_course
-            }
-
-            with open("student.json", "w")as file:
-                json.dump(students, file, indent=4)
-
+            database.add_student(student_id, student_name, student_age, student_course)
             print("Student added successfully.")
 
     elif user_choice == "2":
 
-        if not students:
+        all_students = database.get_all_students()
+
+        if not all_students:
             print("No student record found.")
 
         else:
-            for student_id, info in students.items():
-                print("=== Student Record ===")
-                print(f"Student ID: {student_id}")
-                print(f'Student Name: {info["name"]}')
-                print(f'Student Age: {info["age"]}')
-                print(f'Student Course: {info["course"]}')
+            for row in all_students:
+                print_students(row)
+
 
     elif user_choice == "3":
         student_id = input("Enter Student ID: ")
+        student = database.get_student(student_id)
 
-        if student_id in students:
-            info = students[student_id]
-
-            print("=== Student Record ===")
-            print(f"Student ID: {student_id}")
-            print(f'Student Name: {info["name"]}')
-            print(f'Student Age: {info["age"]}')
-            print(f'Student Course: {info["course"]}')
-
+        if student:
+            print_students(student)
         else:
             print("Student not found.")
 
     elif user_choice == "4":
 
         student_id = input("Enter your student ID: ")
-
-        if student_id in students:
+        if database.get_student(student_id):
             print("Choose to what you wanted to update.")
             print("1. Name")
             print("2. Age")
@@ -86,57 +76,41 @@ while True:
             user_update = input("Enter your choice: ")
 
             if user_update == "1":
-                new_name = input("Enter a new name: ")
-                students[student_id]["name"] = new_name
-                print(f"Updated name: {students[student_id]['name']}")
+                new_name = input("Enter a new name: ").strip()
+                database.update_student(student_id, "name", new_name)
+                print("Student name updated successfully.")
             elif user_update == "2":
-                new_age = int(input("Enter a new age: "))
-                students[student_id]["age"] = new_age
-                print(f"Updated age: {students[student_id]['age']}")
-            elif user_update == "3":
-                new_course = input("Enter your new course: ")
-                students[student_id]["course"] = new_course
-                print(f"Updated course: {students[student_id]['course']}")
-
+                new_age = ask_age("Enter a new age: ")
+                database.update_student(student_id, "age", new_age)
+                print("Student age updated successfully.")
+            elif user_update =="3":
+                new_course = input("Enter a new course: ")
+                database.update_student(student_id, "course", new_course)
+                print("Student course updated successfully.")
             else:
-                print("Not in the choices.")
-
-            if user_update in ["1", "2", "3"]:
-                with open("student.json", "w") as file:
-                    json.dump(students, file, indent=4)
-
-                print("Student information updated successfully!")
-
-
-            else:
-                print("Student ID does not exist.")
-
-    elif user_choice == "5":
-
-        student_id = input("Enter your student ID: ")
-
-        if student_id in students:
-            student_del = input(
-                'Are you sure you want to delete this student? (Enter "Yes" to confirm or "No" to cancel): '
-            ).strip().lower()
-
-            if student_del == "yes":
-                students.pop(student_id)
-
-                with open("student.json", "w") as file:
-                    json.dump(students, file, indent=4)
-
-                print("Deleted successfully.")
-
-            elif student_del == "no":
-                print("Canceled.")
-
-            else:
-                print("Invalid confirmation. Please enter Yes or No.")
+                print("Invalid choice. Please try again.")
 
         else:
             print("Student ID does not exist.")
 
+    elif user_choice == "5":
+
+        student_id = input("Enter your student ID: ")
+        if database.get_student(student_id):
+            student_del = input(
+                "Are you sure you want to delete this student? "
+                "(Enter 'Yes' to confirm or 'No' to cancel): "
+            ).strip().lower()
+
+            if student_del == "yes":
+                database.delete_student(student_id)
+                print("Student deleted successfully.")
+            elif student_del == "no":
+                print("Canceled.")
+            else:
+                print("Invalid confirmation. Please enter Yes or No.")
+        else:
+            print("Student ID does not exist.")
 
     elif user_choice == "6":
         print("Exiting Student Management System.")
